@@ -165,6 +165,7 @@ void vm_trace (vm_env* env, dyn_char* code)
         case CALL_FCT:
         case CALL_FCTX:
             dyn_itoa(&log[16], *((dyn_byte*)(env->pc+1)));
+            break;
         case IT_AS:
         case ENC_INT1:
             dyn_itoa(&log[16], *((dyn_char*)(env->pc+1)));

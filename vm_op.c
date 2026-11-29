@@ -254,8 +254,13 @@ GOTO_FCT:
                                 dyn_set_string(rslt, "procedure");
                         }
                         if (fct->data.fct->info != NULL) {
-                            dyn_strcat2(rslt->data.str, (dyn_str)"\n");
-                            dyn_strcat2(rslt->data.str, fct->data.fct->info);
+                            dyn_str str = dyn_strcat2(rslt->data.str, (dyn_str)"\n");
+                            if (str) {
+                                rslt->data.str = str;
+                                str = dyn_strcat2(rslt->data.str, fct->data.fct->info);
+                                if (str)
+                                    rslt->data.str = str;
+                            }
                         }
                     }
                     break;

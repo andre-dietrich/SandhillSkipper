@@ -264,6 +264,7 @@ switch( uc_i = (dyn_byte)(POP_I & *pc++) ){
 case RETX:
     dyn_list_popi(env_stack, VM_STACK_LEN - env->sp - 3);
     //vm_printf(dyn_get_string(env_stack), 1);
+    /* fall through */
 
 case RET:
 case RET_P:
@@ -476,6 +477,7 @@ case CALL_FCTX:
 /*---------------------------------------------------------------------------*/
     dyc_ptr2 = (VM_STACK_REF_END(*pc-1))->data.ref;
     dyn_move(dyc_ptr2, VM_STACK_REF_END(*pc-1));
+    /* fall through */
 /*---------------------------------------------------------------------------*/
 case CALL_FCT:
 /*---------------------------------------------------------------------------*/
@@ -581,12 +583,13 @@ case PROC_LOAD:
 case FJUMP:
 /*---------------------------------------------------------------------------*/
     dyn_list_pop(env_stack, &tmp);
-    if (dyn_get_bool_3(&tmp)>0)
+    if (dyn_get_bool_3(&tmp)>0) {
         pc += 2;
-    else
+        break;
+    }
+    /* fall through */
 case JUMP:
-        pc += *((dyn_short*)pc);
-
+    pc += *((dyn_short*)pc);
     break;
 
 /*---------------------------------------------------------------------------*/
@@ -1125,7 +1128,7 @@ dyn_ushort dict_heigth (dyn_c* dyn)
 {
     dyn_ushort len = 0;
     dyn_ushort max = 0;
-    dyn_byte i;
+    dyn_ushort i;
     for ( i=0; i<DYN_DICT_LEN(dyn); ++i ) {
         len = dyn_length( DYN_DICT_GET_I_REF(dyn, i) );
         if (len > max)
@@ -1178,10 +1181,11 @@ trilean vm_get_iterator (dyn_c* iter_rslt, dyn_c* iter_dict, dyn_int count)
                     }
                 }
 
-                for (i=0; i<DYN_DICT_LEN(ptr); ++i) {
+                dyn_ushort height = dict_heigth(ptr);
+                for (i=0; height && i<DYN_DICT_LEN(ptr); ++i) {
                     dyn_set_ref( DYN_DICT_GET_I_REF(&rslt_list->container[us_i], i),
                                  DYN_LIST_GET_REF(DYN_DICT_GET_I_REF(ptr, i),
-                                                  j % dict_heigth(ptr)));
+                                                  j % height));
                 }
 
                 j /= DYN_LIST_LEN(DYN_DICT_GET_I_REF(ptr, 0));
